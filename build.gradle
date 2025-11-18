@@ -1,0 +1,96 @@
+plugins {
+  id 'java'
+  id 'application'
+}
+
+group = 'io.inorwa'
+version = '1.0-SNAPSHOT'
+
+java {
+  toolchain {
+    languageVersion = JavaLanguageVersion.of(25)
+  }
+}
+
+tasks.withType(JavaCompile).configureEach {
+  options.compilerArgs += ['--enable-preview']
+}
+
+tasks.withType(JavaExec).configureEach {
+  jvmArgs += ['--enable-preview']
+}
+
+tasks.withType(Test).configureEach {
+  jvmArgs += ['--enable-preview']
+}
+
+application {
+  mainClass = 'io.inorwa.Main'
+}
+
+repositories {
+  mavenCentral()
+}
+
+dependencies {
+  // Lombok
+  compileOnly "org.projectlombok:lombok:${lombokVersion}"
+  annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+
+  // SLF4J API
+  implementation "org.slf4j:slf4j-api:${slf4jVersion}"
+  // Logback implementation
+  implementation "ch.qos.logback:logback-classic:${logbackVersion}"
+
+  testImplementation platform("org.junit:junit-bom:${junitVersion}")
+  testImplementation 'org.junit.jupiter:junit-jupiter'
+  testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+  // AssertJ for fluent assertions
+  testImplementation "org.assertj:assertj-core:${assertjVersion}"
+
+  // Lombok for tests
+  testCompileOnly "org.projectlombok:lombok:${lombokVersion}"
+  testAnnotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+}
+
+test {
+  useJUnitPlatform()
+}
+
+// Task to run JEP 514 App.java demo
+task runJep514App(type: JavaExec) {
+  description = 'Run JEP 514: Ahead-of-Time Command-Line Ergonomics demo (App.java)'
+  group = 'application'
+  classpath = sourceSets.main.runtimeClasspath
+  mainClass = 'io.inorwa.jep514.App'
+  jvmArgs = ['--enable-preview']
+}
+
+// Task to run SimpleExample
+task runSimpleExample(type: JavaExec) {
+  description = 'Run JEP 514: Simple Example with minimal syntax'
+  group = 'application'
+  classpath = sourceSets.main.runtimeClasspath
+  mainClass = 'io.inorwa.jep514.SimpleExample'
+  jvmArgs = ['--enable-preview']
+}
+
+// Task to run GreetingApp with arguments
+task runGreetingApp(type: JavaExec) {
+  description = 'Run JEP 514: Greeting App with command-line arguments'
+  group = 'application'
+  classpath = sourceSets.main.runtimeClasspath
+  mainClass = 'io.inorwa.jep514.GreetingApp'
+  jvmArgs = ['--enable-preview']
+  // Default arguments, can be overridden with --args
+  args = ['Alice', 'Bob', 'Charlie']
+}
+
+// Task to run all JEP 514 demos
+task runAllJep514Demos {
+  description = 'Run all JEP 514 demos'
+  group = 'application'
+  dependsOn runJep514App, runSimpleExample, runGreetingApp
+}
+
